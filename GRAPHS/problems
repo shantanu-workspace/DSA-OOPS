@@ -1,0 +1,312 @@
+////  Find Eventual Safe States  ////
+
+class Solution {
+private:
+    bool dfs(int node, vector<int>& vis, vector<int>& pathvis,
+             vector<int>& check, vector<vector<int>>& graph) {
+        vis[node] = 1;
+        pathvis[node] = 1;
+        check[node] = 0;
+
+        // if a cycle is detected then break ;
+        for (auto it : graph[node]) {
+            // if the node isnt visited
+            if (!vis[it]) {
+                if (dfs(it, vis, pathvis, check, graph)) {
+                    check[node] = 0; // if its a cycle its not a safenode
+                    return true;
+                }
+            }
+
+            // if the node is path visited then just
+            else if (pathvis[it]) {
+                check[node] = 0; // if its a cycle its not a safenode
+                return true;
+            }
+        }
+
+        check[node] = 1; // if it has checked all the paths and not detected a
+                         // cycle then it is a safenode!!
+        pathvis[node] = 0;
+        return false;
+    }
+
+public:
+    vector<int> eventualSafeNodes(vector<vector<int>>& graph) {
+        int n = graph.size();
+        vector<int> safenodes;
+        vector<int> vis(n, 0);
+        vector<int> pathvis(n, 0);
+        vector<int> check(n, 0);
+
+        for (int i = 0; i < n; i++) {
+            if (!vis[i]) {
+                dfs(i, vis, pathvis, check, graph);
+            }
+        }
+
+        for (int i = 0; i < n; i++) {
+            if (check[i] == 1)
+                safenodes.push_back(i);
+        }
+
+        return safenodes;
+    }
+};
+
+///// topological sort using BFS  /////
+
+vector<int> topoSort(int V, vector<int> adj[]){
+    int indegree[V] = {0};
+
+    for(int i = 0; i< V; i++){
+        for(auto it : adj[i]){
+            indegree[it]++;
+        }
+    }
+
+    queue<int> q;
+    for(int i = 0 ; i< V; i++){
+        if(indegree[i] == 0){
+            q.push(i);
+        }
+    }
+
+    vector<int> topo;
+    while(!q.empty()){
+        int node = q.front();
+        q.pop();
+        topo.push_back(node);
+
+        for(auto it : adj[node]){
+            indegree[it]--;
+            if(indegree[it] == 0){
+                q.push(it);
+            }
+        }
+    }
+
+    return topo;
+
+
+}
+
+//No of Provinces
+class Solution {
+public:
+    void dfs(vector<vector<int>>& adjList, int node, vector<int>&vis) {
+        vis[node] = 1;
+
+        for (auto it : adjList[node]) {
+            if (vis[it] == 0) {
+                dfs(adjList, it, vis);
+            }
+        }
+
+    }
+
+    int findCircleNum(vector<vector<int>>& isConnected) {
+        int n = isConnected.size();
+        vector<int> vis(n + 1, 0);
+        int count = 0;
+
+        // Convert matrix to adjacency list (1-indexed)
+        vector<vector<int>> adjList(n + 1);
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (isConnected[i][j] == 1 && i != j) {
+                    adjList[i + 1].push_back(j + 1);
+                    adjList[j + 1].push_back(i + 1);
+                }
+            }
+        }
+
+        // Run DFS for each component (1-indexed)
+        for (int i = 1; i <= n; i++) {
+            if (!vis[i]) {
+                count+=1;
+                dfs(adjList, i, vis);
+            }
+        }
+
+        return count;
+    }
+};
+
+
+
+//No of Islands
+class Solution {
+private:
+    void dfs(int row, int col, vector<vector<char>>& grid,
+             vector<vector<int>>& vis, int delrow[], int delcol[]) {
+        vis[row][col] = 1;
+        int n = grid.size();
+        int m = grid[0].size();
+
+        for (int i = 0; i < 4; i++) {
+            int nrow = row + delrow[i];
+            int ncol = col + delcol[i];
+
+            if (nrow >= 0 && nrow < n && ncol >= 0 && ncol < m &&
+                !vis[nrow][ncol] && grid[nrow][ncol] == '1') {
+                dfs(nrow, ncol, grid, vis, delrow, delcol);
+            }
+        }
+    }
+
+public:
+    int numIslands(vector<vector<char>>& grid) {
+        int n = grid.size();
+        int m = grid[0].size();
+        vector<vector<int>>vis(n, vector<int>(m, 0));
+        int count = 0;
+
+        int delrow[] = {-1, 0, 1, 0};
+        int delcol[] = {0, 1, 0, -1};
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+                if (!vis[i][j] && grid[i][j] == '1') {
+                    dfs(i, j, grid, vis, delrow, delcol);
+                    count++;
+                }
+            }
+        }
+
+        return count;
+    }
+};
+
+
+//FLOOD FILL ALGORITHM
+class Solution {
+public:
+    void dfs(int row, int col, int color, vector<vector<int>>& image, int safePixel) {
+        image[row][col] = color;
+        int n = image.size();
+        int m = image[0].size();
+
+        // check all the 4 directions i.e. l, r, d, u.
+        int delrow[] = {0, 0, 1, -1};
+        int delcol[] = {-1, 1, 0, 0};
+
+        for (int i = 0; i < 4; i++) {
+            int nrow = row + delrow[i];
+            int ncol = col + delcol[i];
+
+            if (nrow >= 0 && nrow < n && ncol >= 0 && ncol < m &&
+                image[nrow][ncol] == safePixel) {
+                dfs(nrow, ncol, color, image, safePixel);
+            }
+        }
+    }
+
+    vector<vector<int>> floodFill(vector<vector<int>>& image, int sr, int sc,
+                                  int color) {
+        int n = image.size();
+        int m = image[0].size();
+        int safePixel = image[sr][sc];
+
+        if (safePixel == color) {
+            return image;
+        }
+
+        dfs(sr, sc, color, image, safePixel);
+
+        return image;
+    }
+};
+
+//COURSE SCHEDULE , TOPOSORT
+class Solution {
+public:
+    bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
+        //first let us create the adj list;
+        vector<vector<int>> adjList(numCourses);
+
+        
+        for(auto it: prerequisites){
+            int courses = it[0];
+            int prereq = it[1];
+            adjList[prereq].push_back(courses);
+        }
+
+        vector<int> indegree(numCourses, 0);
+        for(int i = 0; i < numCourses; i++) {
+            for(auto it : adjList[i]) {
+                indegree[it]++;
+            }
+        }
+
+        queue<int> q;
+        for(int i = 0 ; i < numCourses; i++){
+            if(indegree[i] == 0) q.push(i);
+        }
+
+        int count = 0;
+        while(!q.empty()){
+            int node = q.front();
+            q.pop();
+            count++;
+
+            for(auto it : adjList[node]){
+                indegree[it]--;
+                if(indegree[it] == 0){
+                    q.push(it);
+                }
+            }
+        }
+
+        return count == numCourses;
+    }
+};
+
+//COURSE SCHEDULE 2: TOPO SORT;
+class Solution {
+public:
+    vector<int> findOrder(int numCourses, vector<vector<int>>& prerequisites) {
+        //first let us create the adj list;
+        vector<vector<int>> adjList(numCourses);
+
+        
+        for(auto it: prerequisites){
+            int courses = it[0];
+            int prereq = it[1];
+            adjList[prereq].push_back(courses);
+        }
+
+        vector<int> indegree(numCourses, 0);
+        for(int i = 0; i < numCourses; i++) {
+            for(auto it : adjList[i]) {
+                indegree[it]++;
+            }
+        }
+
+        queue<int> q;
+        for(int i = 0 ; i < numCourses; i++){
+            if(indegree[i] == 0) q.push(i);
+        }
+
+        vector<int>orderOfCourse;
+        while(!q.empty()){
+            int node = q.front();
+            q.pop();
+            orderOfCourse.push_back(node);
+
+            for(auto it : adjList[node]){
+                indegree[it]--;
+                if(indegree[it] == 0){
+                    q.push(it);
+                }
+            }
+        }
+
+        if(orderOfCourse.size() == numCourses){
+            return orderOfCourse;
+        }
+
+        return {};
+    }
+};
